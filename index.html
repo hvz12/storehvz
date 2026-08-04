@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Store Hvz</title>
+  <style>
+    /* Reset e Variáveis com Cursor Neon Brilhante */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    :root {
+      --bg-color: #0a0a0a;
+      --neon-white: #ffffff;
+      --neon-glow: 0 0 5px #ffffff, 0 0 10px #ffffff, 0 0 20px #ffffff;
+      --box-glow: 0 0 10px rgba(255, 255, 255, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.2);
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: #fff;
+      min-height: 100vh;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Fundo Animado (Canvas) */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Cabeçalho */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(20, 20, 20, 0.8);
+      border: 1px solid var(--neon-white);
+      box-shadow: var(--box-glow);
+      padding: 15px 30px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      backdrop-filter: blur(5px);
+    }
+
+    .brand-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .store-logo {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      border-radius: 50%;
+      border: 1px solid var(--neon-white);
+      box-shadow: 0 0 5px var(--neon-white);
+    }
+
+    h1 {
+      color: var(--neon-white);
+      text-shadow: var(--neon-glow);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 1.5rem;
+    }
+
+    .cart-info {
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: #cccccc;
+    }
+    
+    #cart-count {
+      color: var(--neon-white);
+      text-shadow: 0 0 5px var(--neon-white);
+    }
+
+    /* Layout Principal */
+    .container {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    /* Vitrine de Produtos */
+    .products-grid {
+      flex: 2;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+      min-width: 300px;
+      height: fit-content;
+    }
+
+    .product-card {
+      background: rgba(10, 10, 10, 0.7);
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(3px);
+    }
+
+    .product-card:hover {
+      border-color: var(--neon-white);
+      box-shadow: var(--box-glow);
+      transform: translateY(-5px);
+    }
+
+    .product-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .product-card p {
+      color: var(--neon-white);
+      text-shadow: 0 0 5px rgba(255,255,255,0.5);
+      font-weight: bold;
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+    }
+
+    /* Botões */
+    .btn {
+      background-color: transparent;
+      color: var(--neon-white);
+      border: 1px solid var(--neon-white);
+      padding: 10px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      text-transform: uppercase;
+      transition: all 0.2s;
+      box-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
+    }
+
+    .btn:hover {
+      background-color: var(--neon-white);
+      color: #000;
+      box-shadow: var(--neon-glow);
+    }
+
+    .btn-paid {
+      background-color: rgba(255, 255, 255, 0.1);
+      margin-top: 10px;
+      width: 100%;
+      border-color: #2ecc71;
+      color: #2ecc71;
+    }
+
+    .btn-paid:hover {
+      background-color: #2ecc71;
+      color: #000;
+      box-shadow: 0 0 10px #2ecc71;
+    }
+
+    /* Carrinho de Compras */
+    .cart-section {
+      flex: 1;
+      background: rgba(20, 20, 20, 0.8);
+      border: 1px solid var(--neon-white);
+      box-shadow: var(--box-glow);
+      padding: 20px;
+      border-radius: 8px;
+      min-width: 280px;
+      height: fit-content;
+      backdrop-filter: blur(5px);
+    }
+
+    .cart-section h2 {
+      color: var(--neon-white);
+      text-shadow: var(--neon-glow);
+      margin-bottom: 15px;
+      border-bottom: 1px solid rgba(255,255,255,0.3);
+      padding-bottom: 10px;
+    }
+
+    .cart-items {
+      list-style: none;
+      margin: 15px 0;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    /* Scrollbar personalizada para o carrinho */
+    .cart-items::-webkit-scrollbar {
+      width: 5px;
+    }
+    .cart-items::-webkit-scrollbar-thumb {
+      background: var(--neon-white);
+      border-radius: 5px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.3);
+      color: #cccccc;
+      align-items: center;
+    }
+
+    .btn-remove {
+      background: transparent;
+      color: #aaaaaa;
+      border: 1px solid #aaaaaa;
+      border-radius: 3px;
+      cursor: pointer;
+      font-weight: bold;
+      padding: 2px 8px;
+      margin-left: 10px;
+      transition: all 0.2s;
+    }
+
+    .btn-remove:hover {
+      background: #ffffff;
+      color: #000;
+      border-color: #ffffff;
+      box-shadow: 0 0 5px #ffffff;
+    }
+
+    .cart-total {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin: 20px 0;
+      display: flex;
+      justify-content: space-between;
+      color: #fff;
+    }
+
+    #cart-total {
+      color: var(--neon-white);
+      text-shadow: 0 0 8px var(--neon-white);
+    }
+
+    .btn-pay {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    /* Rodapé com Discord */
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      padding: 15px;
+      background: rgba(20, 20, 20, 0.8);
+      border: 1px solid var(--neon-white);
+      box-shadow: var(--box-glow);
+      border-radius: 8px;
+      backdrop-filter: blur(5px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .discord-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+      transition: all 0.2s;
+      text-shadow: 0 0 5px #fff;
+    }
+
+    .discord-link:hover {
+      color: #5865F2;
+      text-shadow: 0 0 10px #5865F2;
+    }
+
+    .discord-link svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+
+    /* Modal do Pix */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(3px);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .modal-content {
+      background: rgba(15, 15, 15, 0.95);
+      border: 2px solid var(--neon-white);
+      box-shadow: var(--neon-glow);
+      padding: 30px;
+      border-radius: 8px;
+      text-align: center;
+      max-width: 420px;
+      width: 90%;
+    }
+
+    .modal-content h2 {
+      color: var(--neon-white);
+      text-shadow: var(--neon-glow);
+      margin-bottom: 10px;
+    }
+
+    .pix-key-box {
+      background: rgba(0,0,0,0.5);
+      border: 1px solid var(--neon-white);
+      color: #fff;
+      padding: 12px;
+      margin: 10px 0;
+      word-break: break-all;
+      font-family: monospace;
+      font-size: 0.9rem;
+      box-shadow: inset 0 0 10px rgba(255,255,255,0.3);
+    }
+
+    .timer-container {
+      font-size: 0.9rem;
+      color: #ffcccc;
+      margin-bottom: 10px;
+    }
+
+    #timer {
+      font-weight: bold;
+      color: var(--neon-white);
+      text-shadow: 0 0 5px var(--neon-white);
+    }
+
+    .ticket-instructions {
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 3px solid var(--neon-white);
+      padding: 10px;
+      margin: 15px 0;
+      font-size: 0.85rem;
+      color: #dddddd;
+      text-align: left;
+    }
+
+    .btn-close {
+      margin-top: 15px;
+      border-color: #aaaaaa;
+      color: #aaaaaa;
+      width: 100%;
+    }
+    .btn-close:hover {
+      background-color: #ffffff;
+      color: #000;
+      border-color: #ffffff;
+      box-shadow: 0 0 10px #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Canvas para o efeito de partículas neon no fundo -->
+  <canvas id="bg-canvas"></canvas>
+
+  <header>
+    <div class="brand-container">
+      <img src="https://cdn.discordapp.com/attachments/1533640159684198522/1533915701704917213/hvzfps.png?ex=6a738b52&is=6a7239d2&hm=3639366e73aa5e7710a40415dd3b058a061b01a767b1d29b747c600e02a99001" alt="Logo Store Hvz" class="store-logo" onerror="this.style.display='none'">
+      <h1>Store Hvz</h1>
+    </div>
+    <div class="cart-info">🛒 ITENS: <span id="cart-count">0</span></div>
+  </header>
+
+  <div class="container">
+    <!-- Lista de Produtos -->
+    <div class="products-grid" id="products-container"></div>
+
+    <!-- Carrinho -->
+    <div class="cart-section">
+      <h2>Módulo de Carga</h2>
+      <ul class="cart-items" id="cart-items">
+        <p style="color: #666666; font-style: italic;">Aguardando itens...</p>
+      </ul>
+      <div class="cart-total">
+        <span>TOTAL:</span>
+        <span id="cart-total">R$ 0,00</span>
+      </div>
+      <button class="btn btn-pay" onclick="checkout()">GERAR PIX</button>
+    </div>
+  </div>
+
+  <!-- Rodapé com Discord -->
+  <footer>
+    <a href="https://discord.gg/DqjAbcBZG" target="_blank" class="discord-link">
+      <svg viewBox="0 0 127.14 96.36">
+        <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.68,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1,105.25,105.25,0,0,0,32.19-16.15c2.63-27.29-4.53-51.2-19.45-72.15ZM42.45,65.69C36.18,65.69,31,60,31,53s5.18-12.72,11.45-12.72S53.9,46,53.88,53,48.72,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5.18-12.72,11.45-12.72S96.14,46,96.12,53,90.96,65.69,84.69,65.69Z"/>
+      </svg>
+      SUPORTE / COMUNIDADE DISCORD
+    </a>
+  </footer>
+
+  <!-- Modal de Pagamento Pix -->
+  <div class="modal" id="pix-modal">
+    <div class="modal-content">
+      <h2>PAGAMENTO PIX</h2>
+      <p style="color: #cccccc;">Valor Requisitado: <strong id="pix-amount" style="color: var(--neon-white); font-size: 1.1rem; text-shadow: 0 0 5px var(--neon-white);">R$ 0,00</strong></p>
+      
+      <div class="timer-container" style="margin-top: 8px;">
+        Status: <span id="timer">05:00</span>
+      </div>
+
+      <p style="font-size: 0.8rem; color: #999;">Copie a chave Pix (E-mail) abaixo:</p>
+      
+      <div class="pix-key-box" id="pix-key"></div>
+      
+      <button class="btn" onclick="copyPix()">COPIAR CHAVE</button>
+      
+      <button class="btn btn-paid" onclick="confirmPayment()">✔️ JÁ FIZ O PAGAMENTO</button>
+
+      <div class="ticket-instructions">
+        ⚠️ <strong>Atenção:</strong> Após confirmar o pagamento, abra um <strong>ticket</strong> com o comprovante no Discord para receber o seu produto.
+      </div>
+      
+      <button class="btn btn-close" onclick="closeModal()">FECHAR</button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================
+       LÓGICA DO E-COMMERCE
+       ========================================= */
+    const products = [
+      { id: 1, name: "Windows 10 lite", price: 30.00 },
+      { id: 2, name: "Windows 11 lite", price: 50.00 },
+      { id: 3, name: "Precision hvz", price: 22.90 },
+      { id: 4, name: "Otimizar + Bios", price: 85.00 }
+    ];
+
+    let cart = [];
+    let countdownInterval = null;
+
+    function renderProducts() {
+      const container = document.getElementById("products-container");
+      container.innerHTML = products.map(product => `
+        <div class="product-card">
+          <h3>${product.name}</h3>
+          <p>R$ ${product.price.toFixed(2).replace('.', ',')}</p>
+          <button class="btn" onclick="addToCart(${product.id})">ADICIONAR</button>
+        </div>
+      `).join('');
+    }
+
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      cart.push(product);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const cartItemsContainer = document.getElementById("cart-items");
+      const cartCount = document.getElementById("cart-count");
+      const cartTotal = document.getElementById("cart-total");
+
+      cartCount.textContent = cart.length;
+
+      if (cart.length === 0) {
+        cartItemsContainer.innerHTML = '<p style="color: #666666; font-style: italic;">Aguardando itens...</p>';
+        cartTotal.textContent = 'R$ 0,00';
+        return;
+      }
+
+      cartItemsContainer.innerHTML = cart.map((item, index) => `
+        <li class="cart-item">
+          <span>> ${item.name}</span>
+          <div>
+            <span>R$ ${item.price.toFixed(2).replace('.', ',')}</span>
+            <button class="btn-remove" title="Remover item" onclick="removeFromCart(${index})">X</button>
+          </div>
+        </li>
+      `).join('');
+
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      cartTotal.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCartUI();
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        showMessage("ERRO: Módulo de carga vazio.");
+        return;
+      }
+
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      document.getElementById("pix-amount").textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+      
+      // Adiciona a chave Pix de e-mail verdadeira
+      document.getElementById("pix-key").textContent = "maikhoff36@gmail.com";
+
+      document.getElementById("pix-modal").style.display = "flex";
+      
+      // Inicia o temporizador de 5 minutos (300 segundos)
+      startTimer(5 * 60);
+    }
+
+    function startTimer(duration) {
+      clearInterval(countdownInterval);
+      let timer = duration;
+      const timerDisplay = document.getElementById("timer");
+
+      countdownInterval = setInterval(() => {
+        let minutes = parseInt(timer / 60, 10);
+        let seconds = parseInt(timer % 60, 10);
+
+        minutes = minutes < 10 ? "0" + minutes : minutes;
+        seconds = seconds < 10 ? "0" + seconds : seconds;
+
+        timerDisplay.textContent = minutes + ":" + seconds;
+
+        if (--timer < 0) {
+          clearInterval(countdownInterval);
+          closeModal();
+          showMessage("TEMPO ESGOTADO! Gere uma nova chave Pix.");
+        }
+      }, 1000);
+    }
+
+    function copyPix() {
+      const pixKey = document.getElementById("pix-key");
+      
+      // Criando um input temporário para garantir a cópia em todos os navegadores/iframes
+      const tempInput = document.createElement("input");
+      tempInput.value = pixKey.textContent;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempInput);
+      
+      showMessage("CHAVE PIX COPIADA PARA A ÁREA DE TRANSFERÊNCIA!");
+    }
+
+    function confirmPayment() {
+      // Para o temporizador e exibe "Pagamento Concluído"
+      clearInterval(countdownInterval);
+      document.getElementById("timer").textContent = "Pagamento Concluído";
+      
+      showMessage("PAGAMENTO INFORMADO! Abra um ticket no Discord com o comprovante.");
+    }
+
+    function closeModal() {
+      clearInterval(countdownInterval);
+      document.getElementById("pix-modal").style.display = "none";
+    }
+
+    // Custom "Alert" estilizado (para evitar o alert padrão bloqueando a UI)
+    function showMessage(msg) {
+        const msgDiv = document.createElement('div');
+        msgDiv.style.position = 'fixed';
+        msgDiv.style.bottom = '20px';
+        msgDiv.style.right = '20px';
+        msgDiv.style.background = 'var(--neon-white)';
+        msgDiv.style.color = '#000';
+        msgDiv.style.padding = '15px 20px';
+        msgDiv.style.fontWeight = 'bold';
+        msgDiv.style.boxShadow = 'var(--neon-glow)';
+        msgDiv.style.zIndex = '1000';
+        msgDiv.style.borderRadius = '5px';
+        msgDiv.innerText = msg;
+        
+        document.body.appendChild(msgDiv);
+        
+        setTimeout(() => {
+            msgDiv.remove();
+        }, 3000);
+    }
+
+    // Inicializa a loja
+    renderProducts();
+
+    /* =========================================
+       EFEITO DE PARTÍCULAS NO BACKGROUND (CANVAS)
+       ========================================= */
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    
+    let particles = [];
+    const particleCount = 80;
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 2 + 1; // Tamanho de 1 a 3
+            this.speedX = (Math.random() - 0.5) * 1;
+            this.speedY = (Math.random() - 1.5) * 1.5; // Tende a subir
+            this.opacity = Math.random();
+            this.glow = Math.random() * 10 + 5;
+        }
+
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+
+            // Se sair da tela, ressurge em baixo
+            if (this.y < 0 || this.x < 0 || this.x > canvas.width) {
+                this.y = canvas.height;
+                this.x = Math.random() * canvas.width;
+            }
+        }
+
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+            ctx.shadowBlur = this.glow;
+            ctx.shadowColor = '#ffffff';
+            ctx.fill();
+        }
+    }
+
+    function initParticles() {
+        particles = [];
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+    }
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        particles.forEach(p => {
+            p.update();
+            p.draw();
+        });
+        
+        requestAnimationFrame(animateParticles);
+    }
+
+    initParticles();
+    animateParticles();
+  </script>
+</body>
+</html>
